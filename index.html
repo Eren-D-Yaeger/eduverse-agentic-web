@@ -159,6 +159,19 @@
           </div>
         </div>
 
+        <div class="card" id="diagnosticCard">
+          <h2><span>Interactive Diagnostic &amp; Evidence Hint</span><span id="diagMastery" style="font-size:12px;color:#34d399;font-family:monospace;">Mastery: 0%</span></h2>
+          <div style="font-size:13px;margin-bottom:8px;">Quick check: Why does EduVerse block lesson export when a cultural claim lacks a primary source?</div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <button type="button" class="btn-ghost" style="text-align:left;" onclick="window.__eduDiag(false, 'A')">A. To shorten the lesson text automatically</button>
+            <button type="button" class="btn-ghost" style="text-align:left;" onclick="window.__eduDiag(true, 'B')">B. To force teacher verification before ungrounded AI claims enter class</button>
+            <button type="button" class="btn-ghost" style="text-align:left;" onclick="window.__eduDiag(false, 'C')">C. Because browsers cannot export Markdown files locally</button>
+          </div>
+          <div id="diagFeedback" style="margin-top:9px;font-size:12.5px;padding:8px 10px;border-radius:6px;background:rgba(15,23,42,0.7);border:1px solid rgba(148,163,184,0.25);color:#cbd5e1;">
+            Pick an answer to test adaptive hint routing (try a wrong option first to see the evidence hint).
+          </div>
+        </div>
+
         <div class="card">
           <h2><span>🎓 教师课堂示范活动卡</span><span id="activityLangTag" style="font-size:12px;color:#7dd3fc;"></span></h2>
           <div style="font-size:13px;font-weight:700;margin-bottom:4px;">学习目标</div>
@@ -172,5 +185,22 @@
   </div>
   <script src="./data.js"></script>
   <script src="./app.js"></script>
+  <script>
+    window.__eduDiag = function(ok, choice) {
+      const fb = document.getElementById('diagFeedback');
+      const ms = document.getElementById('diagMastery');
+      if (!ok) {
+        ms.textContent = 'Mastery: 35% · Hint unlocked';
+        ms.style.color = '#fbbf24';
+        fb.style.borderColor = '#f59e0b';
+        fb.textContent = 'Choice ' + choice + ' misses the safety gate. Evidence Hint [SafetyGuard #1]: look at the red banner above — unverified historical facts stay locked until a teacher reviews or cites a source. Try again.';
+      } else {
+        ms.textContent = 'Mastery: 100% · Verified';
+        ms.style.color = '#34d399';
+        fb.style.borderColor = '#10b981';
+        fb.textContent = 'Correct (B). Adaptive path updated -> unlocked comparative trilingual discussion prompt + verified export audit log.';
+      }
+    };
+  </script>
 </body>
 </html>
