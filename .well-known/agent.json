@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "name": "EduVerse Agent",
+  "description": "Evidence-gated trilingual (Mandarin, Cantonese, English) urban cultural storybook and AI teaching co-pilot built on a deterministic 4-Agent pipeline with hard hallucination export blocking.",
+  "url": "https://eren-d-yaeger.github.io/eduverse-agentic-web/",
+  "repository": "https://github.com/Eren-D-Yaeger/eduverse-agentic-web",
+  "license": "MIT",
+  "provider": {
+    "organization": "EduVerse Lab",
+    "contact": "https://github.com/Eren-D-Yaeger"
+  },
+  "trust_and_safety": {
+    "evidence_provenance_required": true,
+    "hallucination_export_gate": "hard_block_until_human_review",
+    "mode_transparency": ["offline_deterministic", "live_openai_compatible_api"],
+    "audit_log_format": "application/json"
+  },
+  "capabilities": [
+    {
+      "id": "plan_cross_disciplinary_lesson",
+      "agent": "Planner",
+      "description": "Decomposes an urban heritage topic into 45-minute cross-disciplinary learning objectives and a 4-act narrative storyboard."
+    },
+    {
+      "id": "verify_cultural_facts",
+      "agent": "FactChecker",
+      "description": "Binds every historical/scientific claim to archival sources and verbatim excerpts, flagging missing provenance as unverified."
+    },
+    {
+      "id": "generate_trilingual_storybook",
+      "agent": "TrilingualWriter",
+      "description": "Produces synchronized Mandarin, Cantonese, and English storybooks, vector scenes, Web Speech audio, and classroom activity cards."
+    },
+    {
+      "id": "audit_hallucination_gate",
+      "agent": "SafetyGuard",
+      "description": "Blocks lesson export whenever unverified facts exist until explicit human teacher review, emitting a downloadable compliance audit log."
+    }
+  ]
+}
