@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>文脉智教 EduVerse Agent — 三语城市文化互动绘本与 AI 备课多智能体</title>
+  <style>
+    :root {
+      --bg: #070b14; --panel: #0f172a; --panel-2: #152038; --border: #233252;
+      --text: #e2e8f0; --muted: #94a3b8; --accent: #38bdf8; --accent-2: #f472b6;
+      --ok: #34d399; --warn: #fbbf24; --danger: #fb7185;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; background: radial-gradient(circle at top right, #172554 0%, var(--bg) 50%); color: var(--text); line-height: 1.6; }
+    .wrap { max-width: 1220px; margin: 0 auto; padding: 20px 18px 48px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+    .brand h1 { margin: 0; font-size: 24px; background: linear-gradient(90deg, #38bdf8, #f472b6, #fbbf24); -webkit-background-clip: text; color: transparent; }
+    .brand p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+    .mode-badge { padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid; }
+    .mode-offline { background: rgba(56,189,248,0.12); color: #7dd3fc; border-color: rgba(56,189,248,0.45); }
+    .mode-live { background: rgba(52,211,153,0.14); color: #6ee7b7; border-color: rgba(52,211,153,0.45); }
+    .controls { margin-top: 16px; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    select, input { background: #091020; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 13px; }
+    button { background: linear-gradient(135deg, #0284c7, #6366f1); color: #fff; border: none; border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    button:hover:not(:disabled) { filter: brightness(1.1); }
+    button:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn-ghost { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); }
+    .btn-lang.active { background: #0ea5e9; border-color: #38bdf8; color: #fff; }
+    .live-row { width: 100%; display: none; grid-template-columns: 2fr 1.5fr 1fr; gap: 10px; padding-top: 8px; border-top: 1px dashed var(--border); }
+    #liveNotice { display: none; margin-top: 12px; padding: 10px 14px; border-radius: 10px; background: rgba(251,191,36,0.12); border: 1px solid rgba(251,191,36,0.4); color: #fde68a; font-size: 13px; }
+    .agents { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 16px; }
+    .agent-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px; transition: border-color .2s; }
+    .agent-card[data-status="running"] { border-color: var(--accent); }
+    .agent-card[data-status="done"] { border-color: var(--ok); }
+    .agent-card[data-status="blocked"] { border-color: var(--danger); background: rgba(251,113,133,0.08); }
+    .agent-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; }
+    .agent-status { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--panel-2); color: var(--muted); }
+    .agent-card[data-status="done"] .agent-status { background: rgba(52,211,153,0.18); color: #6ee7b7; }
+    .agent-card[data-status="blocked"] .agent-status { background: rgba(251,113,133,0.2); color: #fda4af; }
+    .agent-detail { margin: 8px 0 0; font-size: 12px; color: var(--muted); min-height: 36px; }
+    .main-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; margin-top: 18px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .card h2 { margin: 0 0 10px; font-size: 16px; display: flex; justify-content: space-between; align-items: center; }
+    .lang-bar { display: flex; gap: 6px; }
+    .svg-box { width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); margin: 10px 0; }
+    .svg-box svg { display: block; width: 100%; height: auto; }
+    .quiz-box { background: rgba(56,189,248,0.1); border-left: 3px solid var(--accent); padding: 10px 12px; border-radius: 6px; font-size: 13px; margin-top: 10px; }
+    .pager { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; gap: 8px; }
+    .fact-card { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+    .fact-warn { border-color: var(--danger); background: rgba(251,113,133,0.08); }
+    .fact-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; margin-bottom: 6px; }
+    .fact-id { font-family: monospace; color: var(--accent); font-weight: 700; }
+    .tag-ok { color: #6ee7b7; } .tag-warn { color: #fda4af; font-weight: 700; }
+    .fact-claim { margin: 0 0 6px; font-size: 13px; }
+    .fact-meta { font-size: 12px; color: var(--muted); }
+    .fact-excerpt { margin: 6px 0 0; padding: 6px 10px; background: #091020; border-left: 2px solid var(--border); font-size: 12px; color: #cbd5e1; }
+    #exportGateBanner { display: none; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: rgba(251,113,133,0.15); border: 1px solid var(--danger); margin-bottom: 12px; font-size: 12px; color: #fecdd3; }
+    .qa-item { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; font-size: 13px; }
+    .qa-item summary { cursor: pointer; font-weight: 600; }
+    .qa-item p { margin: 6px 0 0; color: #cbd5e1; }
+    .export-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    @media (max-width: 900px) { .agents { grid-template-columns: repeat(2, 1fr); } .main-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1>文脉智教 · EduVerse Agent</h1>
+        <p>粤语 / 普通话 / 英语 三语城市文化互动绘本 × 可溯源防幻觉 AI 备课多智能体工作台</p>
+      </div>
+      <div id="modeBadge" class="mode-badge mode-offline">📦 离线确定性样例模式</div>
+    </header>
+
+    <section class="controls">
+      <label>文化主题：
+        <select id="themeSelect">
+          <option value="hk-neon">香港霓虹招牌：夜色里的汉字美学（香港主场）</option>
+          <option value="jinan-springs">济南七十二名泉：石缝里流淌的诗城</option>
+          <option value="dunhuang-feitian">敦煌飞天：千年不褪色的丝路矿物色</option>
+        </select>
+      </label>
+      <label>运行模式：
+        <select id="modeSelect">
+          <option value="offline">离线确定性样例（免Key直验）</option>
+          <option value="live">实时 OpenAI 兼容 API</option>
+        </select>
+      </label>
+      <label style="font-size:13px;display:flex;align-items:center;gap:6px;cursor:pointer;">
+        <input type="checkbox" id="chkHallucination" /> 模拟注入「无来源幻觉项」（测门禁拦截）
+      </label>
+      <button id="btnRunAgents">▶ 启动 4-Agent 协作</button>
+      <div id="liveConfigRow" class="live-row">
+        <input id="apiBaseUrl" placeholder="API Base URL（如 http://127.0.0.1:3065/v1）" />
+        <input id="apiKey" type="password" placeholder="API Key（本地网关可留空）" />
+        <input id="apiModel" value="deepseek-v4.1-flash-WorkBuddy" placeholder="模型名" />
+      </div>
+    </section>
+
+    <div id="liveNotice"></div>
+
+    <section class="agents">
+      <div class="agent-card" data-agent="0" data-status="idle">
+        <div class="agent-top"><span>1. Planner 策划师</span><span class="agent-status">待命</span></div>
+        <p class="agent-detail">拆解跨学科教学目标与绘本分镜</p>
+      </div>
+      <div class="agent-card" data-agent="1" data-status="idle">
+        <div class="agent-top"><span>2. FactChecker 核验员</span><span class="agent-status">待命</span></div>
+        <p class="agent-detail">绑定权威档案来源与原文摘录</p>
+      </div>
+      <div class="agent-card" data-agent="2" data-status="idle">
+        <div class="agent-top"><span>3. TrilingualWriter 三语员</span><span class="agent-status">待命</span></div>
+        <p class="agent-detail">普通话 / 粵語 / English 同步创作</p>
+      </div>
+      <div class="agent-card" data-agent="3" data-status="idle">
+        <div class="agent-top"><span>4. SafetyGuard 安全门禁</span><span class="agent-status">待命</span></div>
+        <p class="agent-detail">防幻觉证据门禁与合规审计</p>
+      </div>
+    </section>
+
+    <main class="main-grid">
+      <div class="card">
+        <h2>
+          <span>📖 三语互动绘本预览</span>
+          <div class="lang-bar">
+            <button class="btn-ghost btn-lang active" data-lang="zh">普通话</button>
+            <button class="btn-ghost btn-lang" data-lang="yue">粵語</button>
+            <button class="btn-ghost btn-lang" data-lang="en">English</button>
+          </div>
+        </h2>
+        <div id="storyThemeTitle" style="font-size:18px;font-weight:700;"></div>
+        <div id="storyThemeSub" style="font-size:12px;color:var(--muted);"></div>
+        <div id="storySvg" class="svg-box"></div>
+        <h3 id="storyPageTitle" style="margin:8px 0 4px;font-size:16px;color:#7dd3fc;"></h3>
+        <p id="storyPageText" style="margin:0;font-size:14px;"></p>
+        <div id="storyPageQuiz" class="quiz-box"></div>
+        <div class="pager">
+          <button id="btnPrevPage" class="btn-ghost">← 上一幕</button>
+          <span id="pageIndicator" style="font-size:13px;color:var(--muted);"></span>
+          <div>
+            <button id="btnSpeak" class="btn-ghost">🔊 语音朗读</button>
+            <button id="btnNextPage" class="btn-ghost">下一幕 →</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div class="card">
+          <h2><span>🛡️ 可追溯史实证据与导出门禁</span></h2>
+          <div id="exportGateBanner">
+            <span>⛔ SafetyGuard 拦截：检测到未核验史实，已禁止导出教案。</span>
+            <button id="btnApproveGate" style="background:#e11d48;padding:6px 10px;font-size:12px;">教师人工复核放行</button>
+          </div>
+          <div id="factsList"></div>
+          <div class="export-row">
+            <button id="btnExportMd">⬇ 导出完整教案 (.md)</button>
+            <button id="btnExportAudit" class="btn-ghost">📋 导出审计日志 (.json)</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2><span>🎓 教师课堂示范活动卡</span><span id="activityLangTag" style="font-size:12px;color:#7dd3fc;"></span></h2>
+          <div style="font-size:13px;font-weight:700;margin-bottom:4px;">学习目标</div>
+          <ul id="activityObjectives" style="margin:0 0 10px 18px;padding:0;font-size:13px;"></ul>
+          <div style="font-size:13px;font-weight:700;margin-bottom:6px;">课堂分层提问与参考答案</div>
+          <div id="activityQuestions"></div>
+          <div style="font-size:12px;color:#fde68a;margin-top:8px;"><strong>课后微任务：</strong><span id="activityHomework"></span></div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
