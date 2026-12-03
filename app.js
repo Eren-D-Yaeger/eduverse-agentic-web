@@ -17,7 +17,24 @@
   const $ = (id) => document.getElementById(id);
 
   function getTheme() {
-    return window.EDUVERSE_THEMES[state.themeId] || window.EDUVERSE_THEMES["hk-neon"];
+    const custom = ($("customTopicInput")?.value || "").trim();
+    const base = window.EDUVERSE_THEMES[state.themeId] || window.EDUVERSE_THEMES["hk-neon"];
+    if (!custom) return base;
+    return {
+      ...base,
+      id: "custom-topic",
+      title: { zh: `${custom}：跨学科城市文化微课`, yue: `${custom}：跨學科城市文化微課`, en: `${custom}: Cross-Disciplinary Cultural Unit` },
+      subtitle: { zh: `基于自定义主题「${custom}」实时编排的三语互动框架`, yue: `基於自定義主題「${custom}」實時編排嘅三語互動框架`, en: `Live trilingual lesson scaffold generated for "${custom}"` },
+      facts: [
+        {
+          id: "F-CUSTOM-01",
+          claim: `自定义主题「${custom}」已进入 Planner 与 TrilingualWriter 教学框架，待接入权威地方志或博物馆原文摘录。`,
+          source: "待教师补充权威档案出处（未绑定原文摘录前自动触发门禁保护）",
+          excerpt: "自定义主题默认开启可追溯校验：请核验史实出处后放行导出。",
+          verified: false
+        }
+      ]
+    };
   }
 
   // 生成高辨识度原创 SVG 文化插画
