@@ -1,0 +1,11 @@
+{
+  "dataset_size": 48,
+  "exact_gate_accuracy": 1.0,
+  "hallucination_block_rate": 1.0,
+  "false_lock_rate": 0.0,
+  "avg_latency_ms": 0.0013,
+  "known_limitations": [
+    "Deterministic gate relies on upstream citation tags; subtle date-drift inside an already-tagged excerpt requires semantic NLI cross-checking in v2.",
+    "Cantonese colloquial idioms outside the curated archive require teacher review sign-off."
+  ]
+}
