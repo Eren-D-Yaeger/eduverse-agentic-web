@@ -26,3 +26,15 @@ def test_diagnostic_returns_hint_then_mastery():
     right = check_diagnostic("B")
     assert right["correct"] is True
     assert right["mastery_pct"] == 100
+
+
+def test_sqlite_lesson_audit_lock_and_teacher_unlock(tmp_path):
+    from app.review_store import LessonAuditStore
+    store = LessonAuditStore(tmp_path / "eduverse.db")
+    rid = store.save_lesson_check("hk-neon", "zh-HK", False, {"claim": "unverified"})
+    assert rid.startswith("EDU-")
+    assert store.teacher_unlock(rid, "Ms. Chan") is True
+    assert store.teacher_unlock(rid, "Ms. Chan") is False
+    rows = store.list_recent(limit=5)
+    assert rows[0]["status"] == "TEACHER_APPROVED"
+    assert rows[0]["reviewer"] == "Ms. Chan"
